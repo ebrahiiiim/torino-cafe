@@ -1,4 +1,5 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Lang, UI_COPY } from '@/data/i18n';
 import { MENU_ITEMS, MenuItem } from '@/data/menu';
 import { HeroPortal } from '@/components/HeroPortal';
 import { MorphingNav } from '@/components/MorphingNav';
@@ -14,6 +15,14 @@ import {
 } from '@/components/DrawersAndModals';
 
 export default function App() {
+  const [lang, setLang] = useState<Lang>(() => {
+    try {
+      const saved = localStorage.getItem('torino_lang');
+      return saved === 'ar' ? 'ar' : 'en';
+    } catch {
+      return 'en';
+    }
+  });
   const [portalProgress, setPortalProgress] = useState(0);
   const [cart, setCart] = useState<CartLine[]>([]);
   const [activeDish, setActiveDish] = useState<MenuItem | null>(null);
@@ -21,6 +30,20 @@ export default function App() {
   const [menuDrawerOpen, setMenuDrawerOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [toastText, setToastText] = useState<string | null>(null);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    try {
+      localStorage.setItem('torino_lang', lang);
+    } catch {
+      // ignore storage restrictions
+    }
+  }, [lang]);
+
+  const toggleLang = useCallback(() => {
+    setLang((l) => (l === 'en' ? 'ar' : 'en'));
+  }, []);
 
   const featuredItems = useMemo(
     () => MENU_ITEMS.filter((i) => i.featured),
@@ -68,9 +91,9 @@ export default function App() {
           },
         ];
       });
-      triggerToast(`Added ${item.name} to order`);
+      triggerToast(UI_COPY[lang].toastAdded(lang === 'ar' ? item.arabicHint || item.name : item.name));
     },
-    [triggerToast]
+    [lang, triggerToast]
   );
 
   const handleQuickAdd = useCallback(
@@ -100,9 +123,11 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen w-full">
-      {/* Dual-Morphing UNZUR-inspired Navigation */}
+    <div className="min-h-screen w-full" style={{ fontFamily: lang === 'ar' ? 'var(--font-arabic)' : 'var(--font-sans)' }}>
+      {/* Dual-Morphing UNZUR-inspired Navigation with sleek EN/AR pill toggle */}
       <MorphingNav
+        lang={lang}
+        onToggleLang={toggleLang}
         portalProgress={portalProgress}
         cartCount={cartCount}
         onOpenMenuDrawer={() => setMenuDrawerOpen(true)}
@@ -113,6 +138,7 @@ export default function App() {
 
       {/* 1. Scroll-Zoom Portal Hero flying straight through ToRINO's 'o' */}
       <HeroPortal
+        lang={lang}
         onProgressChange={setPortalProgress}
         onExploreMenu={() => scrollToSection('signatures')}
       />
@@ -120,6 +146,7 @@ export default function App() {
       {/* 2. Editorial Graph-Paper Best Sellers Carousel */}
       <main>
         <SignatureCarousel
+          lang={lang}
           items={featuredItems}
           onQuickAdd={handleQuickAdd}
           onOpenDetails={setActiveDish}
@@ -127,6 +154,7 @@ export default function App() {
 
         {/* 3. Full Kitchen & Roastery Filterable Menu */}
         <FullMenuSection
+          lang={lang}
           items={MENU_ITEMS}
           onQuickAdd={handleQuickAdd}
           onOpenDetails={setActiveDish}
@@ -134,6 +162,7 @@ export default function App() {
 
         {/* 4. Interactive Mood Craving Matcher + Table Booking + Footer */}
         <CravingExperience
+          lang={lang}
           onQuickAdd={handleQuickAdd}
           onOpenDetails={setActiveDish}
         />
@@ -141,12 +170,14 @@ export default function App() {
 
       {/* Modals & Drawers */}
       <DishDetailsModal
+        lang={lang}
         item={activeDish}
         onClose={() => setActiveDish(null)}
         onAddCustomized={addDishToCart}
       />
 
       <SearchModal
+        lang={lang}
         open={searchOpen}
         items={MENU_ITEMS}
         onClose={() => setSearchOpen(false)}
@@ -155,12 +186,14 @@ export default function App() {
       />
 
       <NavDrawer
+        lang={lang}
         open={menuDrawerOpen}
         onClose={() => setMenuDrawerOpen(false)}
         onNavigate={scrollToSection}
       />
 
       <OrderDrawer
+        lang={lang}
         open={cartOpen}
         lines={cart}
         onClose={() => setCartOpen(false)}

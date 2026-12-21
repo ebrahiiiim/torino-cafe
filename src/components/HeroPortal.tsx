@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Flame } from 'lucide-react';
+import { Lang, UI_COPY } from '@/data/i18n';
 import { TorinoWordmark } from './TorinoWordmark';
 import { WarpCanvas } from './WarpCanvas';
 
 interface HeroPortalProps {
+  lang: Lang;
   onProgressChange: (progress: number) => void;
   onExploreMenu: () => void;
 }
@@ -17,9 +19,11 @@ interface HeroPortalProps {
  *   of the screen, handing off cleanly to the graph-paper Menu Showcase below
  */
 export const HeroPortal: React.FC<HeroPortalProps> = ({
+  lang,
   onProgressChange,
   onExploreMenu,
 }) => {
+  const t = UI_COPY[lang];
   const sectionRef = useRef<HTMLDivElement | null>(null);
   const progressRef = useRef<number>(0);
   const [progress, setProgress] = useState(0);
@@ -137,14 +141,14 @@ export const HeroPortal: React.FC<HeroPortalProps> = ({
           >
             <div className="text-right leading-tight">
               <span className="block text-[11px] font-extrabold tracking-[0.18em] text-[#F4ECE1]">
-                KITCHEN &amp; CAFE
+                {t.kitchenBadge}
               </span>
               <span
                 className={`block text-[10px] font-bold tracking-[0.16em] transition-colors ${
                   ovenGlow ? 'text-[#E59A59]' : 'text-[#F4ECE1]/45'
                 }`}
               >
-                {ovenGlow ? 'OVEN FIRED UP' : 'ESPRESSO DARK'}
+                {ovenGlow ? t.ovenOn : t.ovenOff}
               </span>
             </div>
             <span
@@ -178,7 +182,7 @@ export const HeroPortal: React.FC<HeroPortalProps> = ({
               className="mt-2 text-center text-[10px] font-semibold uppercase tracking-[0.45em] text-[#E7CFA9]/80 sm:mt-3 sm:text-xs sm:tracking-[0.55em]"
               style={{ opacity: Math.max(0, 1 - zoomT * 4.5) }}
             >
-              Restaurant &amp; Cafe
+              {t.subtitleWordmark}
             </p>
           </div>
         </div>
@@ -195,23 +199,23 @@ export const HeroPortal: React.FC<HeroPortalProps> = ({
           <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
             <div>
               <h1
-                className="text-3xl font-extrabold uppercase leading-[0.95] tracking-tight text-[#F4ECE1] sm:text-5xl"
-                style={{ fontFamily: 'var(--font-display)' }}
+                className="text-3xl font-extrabold uppercase leading-[0.98] tracking-tight text-[#F4ECE1] sm:text-5xl"
+                style={{ fontFamily: lang === 'ar' ? 'var(--font-arabic)' : 'var(--font-display)' }}
               >
-                TASTE
+                {t.heroTitle1}
                 <br />
-                CLOSER.
+                {t.heroTitle2}
               </h1>
               <p className="mt-2.5 max-w-xs text-sm text-[#E7CFA9]/85 sm:text-base">
-                Every plate &amp; pour is crafted to be noticed.
+                {t.heroTagline}
               </p>
               <button
                 type="button"
                 onClick={onExploreMenu}
                 className="group mt-4 inline-flex min-h-[46px] items-center gap-3 rounded-full border border-[#F4ECE1]/65 bg-[#F4ECE1]/10 px-6 py-2.5 text-sm font-semibold text-[#F4ECE1] backdrop-blur-sm transition hover:bg-[#F4ECE1] hover:text-[#26140C]"
               >
-                <span>Explore Menu</span>
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                <span>{t.exploreBtn}</span>
+                <ArrowRight className={`h-4 w-4 transition-transform ${lang === 'ar' ? 'rotate-180 group-hover:-translate-x-1' : 'group-hover:translate-x-1'}`} />
               </button>
             </div>
 

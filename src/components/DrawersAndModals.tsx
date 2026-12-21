@@ -12,6 +12,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { CATEGORY_LABELS, Lang, UI_COPY } from '@/data/i18n';
 import { MenuItem, TORINO_INFO } from '@/data/menu';
 import { TorinoWordmark } from './TorinoWordmark';
 
@@ -25,10 +26,12 @@ export interface CartLine {
 
 /* --------------------- 1. ITEM DETAILS & CUSTOMIZE MODAL --------------------- */
 export const DishDetailsModal: React.FC<{
+  lang: Lang;
   item: MenuItem | null;
   onClose: () => void;
   onAddCustomized: (item: MenuItem, optionLabel: string | undefined, extraPrice: number, qty: number) => void;
-}> = ({ item, onClose, onAddCustomized }) => {
+}> = ({ lang, item, onClose, onAddCustomized }) => {
+  const t = UI_COPY[lang];
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [qty, setQty] = useState(1);
 
@@ -143,7 +146,7 @@ export const DishDetailsModal: React.FC<{
                       }`}
                     >
                       <span>{opt.label}</span>
-                      <span>{opt.extraPrice > 0 ? `+${opt.extraPrice} EGP` : 'Included'}</span>
+                      <span>{opt.extraPrice > 0 ? `+${opt.extraPrice} ${t.currency}` : t.included}</span>
                     </button>
                   );
                 })}
@@ -179,7 +182,7 @@ export const DishDetailsModal: React.FC<{
               }}
               className="flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-full bg-[#3B2114] px-6 py-3 text-xs font-extrabold uppercase tracking-wider text-[#F4ECE1] transition hover:bg-[#B84A27]"
             >
-              <span>Add to Order · {unitPrice * qty} EGP</span>
+              <span>{t.addToOrderModal} · {unitPrice * qty} {t.currency}</span>
             </button>
           </div>
         </motion.div>
@@ -190,12 +193,14 @@ export const DishDetailsModal: React.FC<{
 
 /* --------------------- 2. INSTANT SEARCH MODAL --------------------- */
 export const SearchModal: React.FC<{
+  lang: Lang;
   open: boolean;
   items: MenuItem[];
   onClose: () => void;
   onSelectDish: (item: MenuItem) => void;
   onQuickAdd: (item: MenuItem) => void;
-}> = ({ open, items, onClose, onSelectDish, onQuickAdd }) => {
+}> = ({ lang, open, items, onClose, onSelectDish, onQuickAdd }) => {
+  const t = UI_COPY[lang];
   const [query, setQuery] = useState('');
 
   if (!open) return null;
@@ -227,7 +232,7 @@ export const SearchModal: React.FC<{
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search pizza, pasta, pistachio latte, برجر..."
+            placeholder={t.searchModalPlaceholder}
             className="flex-1 bg-transparent text-sm font-medium text-[#26140C] placeholder:text-[#5E3822]/45 focus:outline-none"
           />
           <button
@@ -242,7 +247,7 @@ export const SearchModal: React.FC<{
         <div className="max-h-[60vh] divide-y divide-[#5E3822]/10 overflow-y-auto px-4 py-2">
           {matches.length === 0 ? (
             <p className="py-10 text-center text-sm text-[#5E3822]/70">
-              No dishes matched "{query}". Try Truffle, Latte, or Tiramisu!
+              {t.noResults(query)}
             </p>
           ) : (
             matches.map((item) => (
@@ -267,7 +272,7 @@ export const SearchModal: React.FC<{
                       {item.name}
                     </p>
                     <p className="text-[11px] text-[#5E3822]/75">
-                      {item.category} · {item.price} EGP
+                      {CATEGORY_LABELS[item.category][lang]} · {item.price} {t.currency}
                     </p>
                   </div>
                 </div>
@@ -277,7 +282,7 @@ export const SearchModal: React.FC<{
                   onClick={() => onQuickAdd(item)}
                   className="rounded-full bg-[#3B2114] px-3.5 py-1.5 text-[11px] font-bold text-[#F4ECE1] hover:bg-[#B84A27]"
                 >
-                  + Add
+                  + {t.addShort}
                 </button>
               </div>
             ))
@@ -290,19 +295,14 @@ export const SearchModal: React.FC<{
 
 /* --------------------- 3. NAVIGATION MENU DRAWER --------------------- */
 export const NavDrawer: React.FC<{
+  lang: Lang;
   open: boolean;
   onClose: () => void;
   onNavigate: (sectionId: string) => void;
-}> = ({ open, onClose, onNavigate }) => {
+}> = ({ lang, open, onClose, onNavigate }) => {
   if (!open) return null;
-
-  const links = [
-    { label: 'Portal Home', sub: 'Back to 3D Stage', id: 'top' },
-    { label: 'Best Sellers', sub: 'Signature Torino Picks', id: 'signatures' },
-    { label: 'Full Menu', sub: 'Pizza · Pasta · Burgers · Coffee', id: 'full-menu' },
-    { label: 'Flavor Matcher', sub: 'Interactive Mood Pairing', id: 'experience' },
-    { label: 'Book a Table', sub: 'Instant Lounge Reservation', id: 'reserve' },
-  ];
+  const t = UI_COPY[lang];
+  const links = t.navLinks;
 
   return (
     <div onClick={onClose} className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm">
@@ -384,12 +384,14 @@ export const NavDrawer: React.FC<{
 
 /* --------------------- 4. ORDER / CART DRAWER --------------------- */
 export const OrderDrawer: React.FC<{
+  lang: Lang;
   open: boolean;
   lines: CartLine[];
   onClose: () => void;
   onUpdateQty: (key: string, delta: number) => void;
   onClearCart: () => void;
-}> = ({ open, lines, onClose, onUpdateQty, onClearCart }) => {
+}> = ({ lang, open, lines, onClose, onUpdateQty, onClearCart }) => {
+  const t = UI_COPY[lang];
   const [orderType, setOrderType] = useState<'Dine-In' | 'Pickup' | 'Delivery'>('Delivery');
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
@@ -474,7 +476,7 @@ export const OrderDrawer: React.FC<{
               className="text-lg font-extrabold uppercase text-[#3B2114]"
               style={{ fontFamily: 'var(--font-display)' }}
             >
-              YOUR TORINO ORDER
+              {t.yourOrder}
             </h3>
           </div>
           <button
@@ -513,17 +515,17 @@ export const OrderDrawer: React.FC<{
                 className="mt-3 text-xl font-extrabold uppercase text-[#3B2114]"
                 style={{ fontFamily: 'var(--font-display)' }}
               >
-                ORDER SENT TO KITCHEN!
+                {t.orderSent}
               </h4>
               <p className="mt-1 text-sm text-[#5E3822]/80">
-                Freshly firing up your Torino order ({orderType}).
+                {t.orderSentSub(orderType)}
               </p>
             </div>
           ) : lines.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center text-center text-[#5E3822]/70">
               <ShoppingBag className="h-10 w-10 opacity-40" />
-              <p className="mt-3 text-sm font-semibold">Your order tray is empty</p>
-              <p className="mt-1 text-xs">Explore our wood-fired pizzas, pastas &amp; lattes!</p>
+              <p className="mt-3 text-sm font-semibold">{t.emptyCart}</p>
+              <p className="mt-1 text-xs">{t.emptyCartSub}</p>
             </div>
           ) : (
             lines.map((line) => (
@@ -649,10 +651,10 @@ export const OrderDrawer: React.FC<{
               onClick={handleCheckout}
               className="mt-4 flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#3B2114] px-6 py-3 text-xs font-extrabold uppercase tracking-[0.14em] text-[#F4ECE1] shadow-lg transition hover:bg-[#B84A27]"
             >
-              Order via WhatsApp · {total} EGP
+              {t.whatsappOrder} · {total} {t.currency}
             </button>
             <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-[#5E3822]/80">
-              <span>Or call:</span>
+              <span>{t.orCall}</span>
               {TORINO_INFO.phones.map((p) => (
                 <a key={p} href={`tel:${p}`} className="font-bold underline underline-offset-2 hover:text-[#B84A27]">
                   {p}

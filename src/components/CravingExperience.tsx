@@ -1,17 +1,21 @@
 import React, { useState } from 'react';
 import { Calendar, CheckCircle2, Clock, MapPin, Phone, Plus, Sparkles, Users } from 'lucide-react';
+import { Lang, UI_COPY } from '@/data/i18n';
 import { MENU_ITEMS, MOOD_PAIRINGS, MenuItem, TORINO_INFO } from '@/data/menu';
 import { TorinoWordmark } from './TorinoWordmark';
 
 interface CravingExperienceProps {
+  lang: Lang;
   onQuickAdd: (item: MenuItem) => void;
   onOpenDetails: (item: MenuItem) => void;
 }
 
 export const CravingExperience: React.FC<CravingExperienceProps> = ({
+  lang,
   onQuickAdd,
   onOpenDetails,
 }) => {
+  const t = UI_COPY[lang];
   const [selectedMood, setSelectedMood] = useState<(typeof MOOD_PAIRINGS)[number]['id']>('savory');
   const [guests, setGuests] = useState('2 Guests');
   const [timeSlot, setTimeSlot] = useState('8:30 PM');
@@ -52,21 +56,22 @@ export const CravingExperience: React.FC<CravingExperienceProps> = ({
           <div className="rounded-3xl border border-[#F4ECE1]/14 bg-[#3B2114]/55 p-6 backdrop-blur-md sm:p-8 lg:col-span-7">
             <div className="inline-flex items-center gap-2 rounded-full bg-[#C97A3E]/20 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[#E7CFA9]">
               <Sparkles className="h-3.5 w-3.5" />
-              <span>Interactive Flavor Matcher</span>
+              <span>{t.matcherBadge}</span>
             </div>
 
             <h2
               className="mt-4 text-2xl font-extrabold uppercase leading-tight sm:text-4xl"
-              style={{ fontFamily: 'var(--font-display)' }}
+              style={{ fontFamily: lang === 'ar' ? 'var(--font-arabic)' : 'var(--font-display)' }}
             >
-              PICK YOUR MOOD,
+              {t.matcherTitle1}
               <br />
-              WE POUR &amp; PLATE IT.
+              {t.matcherTitle2}
             </h2>
 
             <div className="mt-6 grid grid-cols-2 gap-3">
               {MOOD_PAIRINGS.map((m) => {
                 const active = m.id === selectedMood;
+                const copy = t.moods[m.id];
                 return (
                   <button
                     key={m.id}
@@ -79,15 +84,15 @@ export const CravingExperience: React.FC<CravingExperienceProps> = ({
                     }`}
                   >
                     <span className="text-xl">{m.emoji}</span>
-                    <p className="mt-1.5 text-xs font-extrabold uppercase tracking-wider sm:text-sm">
-                      {m.label}
+                    <p className={`mt-1.5 text-xs font-extrabold uppercase tracking-wider sm:text-sm ${lang === 'ar' ? 'text-right' : ''}`}>
+                      {copy.label}
                     </p>
                     <p
-                      className={`mt-0.5 text-[11px] ${
+                      className={`mt-0.5 text-[11px] ${lang === 'ar' ? 'text-right' : ''} ${
                         active ? 'text-[#5E3822]' : 'text-[#E7CFA9]/70'
                       }`}
                     >
-                      {m.subtitle}
+                      {copy.subtitle}
                     </p>
                   </button>
                 );
@@ -104,7 +109,7 @@ export const CravingExperience: React.FC<CravingExperienceProps> = ({
                 />
                 <div>
                   <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#E59A59]">
-                    PERFECT MATCH · {matchedDish.price} EGP
+                    {t.perfectMatch} · {matchedDish.price} {t.currency}
                   </span>
                   <h3
                     onClick={() => onOpenDetails(matchedDish)}
@@ -130,7 +135,7 @@ export const CravingExperience: React.FC<CravingExperienceProps> = ({
                 className="inline-flex min-h-[42px] w-full shrink-0 items-center justify-center gap-2 rounded-full bg-[#F4ECE1] px-5 py-2 text-xs font-extrabold uppercase tracking-wider text-[#26140C] transition hover:bg-[#E7CFA9] sm:w-auto"
               >
                 <Plus className="h-4 w-4" />
-                <span>Add Match</span>
+                <span>{t.addMatch}</span>
               </button>
             </div>
           </div>
@@ -141,23 +146,23 @@ export const CravingExperience: React.FC<CravingExperienceProps> = ({
             className="rounded-3xl border border-[#F4ECE1]/14 bg-[#1C0E08] p-6 sm:p-8 lg:col-span-5"
           >
             <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#E59A59]">
-              ● DINE-IN LOUNGE
+              {t.loungeBadge}
             </span>
             <h3
               className="mt-2 text-2xl font-extrabold uppercase text-[#F4ECE1] sm:text-3xl"
-              style={{ fontFamily: 'var(--font-display)' }}
+              style={{ fontFamily: lang === 'ar' ? 'var(--font-arabic)' : 'var(--font-display)' }}
             >
-              BOOK A TABLE.
+              {t.bookTitle}
             </h3>
             <p className="mt-1.5 text-xs text-[#E7CFA9]/75 sm:text-sm">
-              Indoor warm espresso lounge &amp; open-air terrace. Instant confirmation.
+              {t.bookSub}
             </p>
 
             <form onSubmit={handleReserve} className="mt-5 space-y-3.5">
               <div className="grid grid-cols-2 gap-3">
                 <label className="block">
                   <span className="mb-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-[#E7CFA9]/70">
-                    <Users className="h-3 w-3" /> Guests
+                    <Users className="h-3 w-3" /> {t.guestsLabel}
                   </span>
                   <select
                     value={guests}
@@ -173,7 +178,7 @@ export const CravingExperience: React.FC<CravingExperienceProps> = ({
 
                 <label className="block">
                   <span className="mb-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-[#E7CFA9]/70">
-                    <Clock className="h-3 w-3" /> Tonight
+                    <Clock className="h-3 w-3" /> {t.tonightLabel}
                   </span>
                   <select
                     value={timeSlot}
@@ -193,7 +198,7 @@ export const CravingExperience: React.FC<CravingExperienceProps> = ({
                 required
                 value={guestName}
                 onChange={(e) => setGuestName(e.target.value)}
-                placeholder="Your Name"
+                placeholder={t.yourName}
                 className="w-full rounded-xl border border-[#F4ECE1]/15 bg-[#26140C] px-4 py-3 text-sm text-[#F4ECE1] placeholder:text-[#E7CFA9]/40 focus:border-[#E7CFA9] focus:outline-none"
               />
 
@@ -202,7 +207,7 @@ export const CravingExperience: React.FC<CravingExperienceProps> = ({
                 required
                 value={guestPhone}
                 onChange={(e) => setGuestPhone(e.target.value)}
-                placeholder="Phone Number (010...)"
+                placeholder={t.phonePlaceholder}
                 className="w-full rounded-xl border border-[#F4ECE1]/15 bg-[#26140C] px-4 py-3 text-sm text-[#F4ECE1] placeholder:text-[#E7CFA9]/40 focus:border-[#E7CFA9] focus:outline-none"
               />
 
@@ -213,12 +218,12 @@ export const CravingExperience: React.FC<CravingExperienceProps> = ({
                 {reserved ? (
                   <>
                     <CheckCircle2 className="h-4 w-4" />
-                    <span>Table Reserved for {timeSlot}!</span>
+                    <span>{t.reservedMsg(timeSlot)}</span>
                   </>
                 ) : (
                   <>
                     <Calendar className="h-4 w-4" />
-                    <span>Confirm Reservation</span>
+                    <span>{t.confirmReserve}</span>
                   </>
                 )}
               </button>
@@ -228,13 +233,13 @@ export const CravingExperience: React.FC<CravingExperienceProps> = ({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5">
                   <MapPin className="h-3.5 w-3.5 text-[#E59A59]" />
-                  Torino Lounge · Open Daily {TORINO_INFO.hours}
+                  {t.openDaily} {lang === 'ar' ? TORINO_INFO.hoursAr : TORINO_INFO.hours}
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1 text-[#E59A59]">
                   <Phone className="h-3 w-3" />
-                  <span className="font-bold uppercase tracking-wider">Order:</span>
+                  <span className="font-bold uppercase tracking-wider">{t.orderWord}</span>
                 </span>
                 {TORINO_INFO.phones.map((phone) => (
                   <a
@@ -247,7 +252,7 @@ export const CravingExperience: React.FC<CravingExperienceProps> = ({
                 ))}
               </div>
               <p className="text-[11px] text-[#E7CFA9]/65">
-                Complaints &amp; Suggestions:{' '}
+                {t.complaints}{' '}
                 <a href={`tel:${TORINO_INFO.complaintsPhone}`} className="font-semibold text-[#F4ECE1] underline underline-offset-2 hover:text-[#E59A59]">
                   {TORINO_INFO.complaintsPhone}
                 </a>
@@ -262,8 +267,8 @@ export const CravingExperience: React.FC<CravingExperienceProps> = ({
             <TorinoWordmark fill="#E7CFA9" cutoutFill="#26140C" />
           </div>
           <div className="mt-6 flex flex-col items-center justify-between gap-3 text-xs text-[#E7CFA9]/60 sm:flex-row">
-            <p>© 2026 ToRINO Restaurant &amp; Cafe. All rights reserved.</p>
-            <p>Crafted with React, TypeScript &amp; Interactive Motion.</p>
+            <p>{t.footerRights}</p>
+            <p>{t.footerMade}</p>
           </div>
         </footer>
       </section>

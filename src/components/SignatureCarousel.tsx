@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, ChevronLeft, ChevronRight, Clock, Flame, Plus } from 'lucide-react';
+import { Lang, UI_COPY } from '@/data/i18n';
 import { MenuItem } from '@/data/menu';
 
 interface SignatureCarouselProps {
+  lang: Lang;
   items: MenuItem[];
   onQuickAdd: (item: MenuItem) => void;
   onOpenDetails: (item: MenuItem) => void;
@@ -22,10 +24,12 @@ const FALLBACK_SVG =
  *   bold condensed display typography, EGP pricing, + ADD TO ORDER, DETAILS ->, and progress bar
  */
 export const SignatureCarousel: React.FC<SignatureCarouselProps> = ({
+  lang,
   items,
   onQuickAdd,
   onOpenDetails,
 }) => {
+  const t = UI_COPY[lang];
   const [index, setIndex] = useState(0);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
 
@@ -69,9 +73,9 @@ export const SignatureCarousel: React.FC<SignatureCarouselProps> = ({
           <div className="flex items-center justify-between border-b border-[#5E3822]/12 px-5 py-4 sm:px-8">
             <div className="flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.18em]">
               <span className="h-2 w-2 rounded-full bg-[#B84A27]" />
-              <span className="text-[#3B2114]">BEST SELLERS</span>
+              <span className="text-[#3B2114]">{t.bestSellers}</span>
               <span className="text-[#5E3822]/35">·</span>
-              <span className="text-[#5E3822]/65">{total} DISHES</span>
+              <span className="text-[#5E3822]/65">{total} {t.dishes}</span>
             </div>
             <div className="text-xs font-bold tracking-[0.18em]">
               <span className="text-[#3B2114]">{formattedIdx}</span>
@@ -168,11 +172,11 @@ export const SignatureCarousel: React.FC<SignatureCarouselProps> = ({
                   <div className="mt-6 flex flex-wrap items-center gap-4">
                     <div className="flex items-baseline gap-2">
                       <span className="text-lg font-extrabold text-[#3B2114] sm:text-xl">
-                        From {current.price} EGP
+                        {t.fromPrice} {current.price} {t.currency}
                       </span>
                       {current.oldPrice && (
                         <span className="text-sm font-medium text-[#5E3822]/50 line-through">
-                          {current.oldPrice} EGP
+                          {current.oldPrice} {t.currency}
                         </span>
                       )}
                     </div>
@@ -183,7 +187,7 @@ export const SignatureCarousel: React.FC<SignatureCarouselProps> = ({
                       className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#3B2114] px-6 py-2.5 text-xs font-extrabold uppercase tracking-[0.12em] text-[#F4ECE1] shadow-md transition hover:bg-[#B84A27] active:scale-95"
                     >
                       <Plus className="h-4 w-4" />
-                      <span>ADD TO ORDER</span>
+                      <span>{t.addToOrder}</span>
                     </button>
                   </div>
 
@@ -194,8 +198,8 @@ export const SignatureCarousel: React.FC<SignatureCarouselProps> = ({
                       onClick={() => onOpenDetails(current)}
                       className="group inline-flex min-h-[40px] items-center gap-2.5 rounded-full border border-[#5E3822]/25 px-5 py-2 text-xs font-bold uppercase tracking-[0.14em] text-[#3B2114] transition hover:border-[#3B2114] hover:bg-[#3B2114]/5"
                     >
-                      <span>DETAILS &amp; CUSTOMIZE</span>
-                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                      <span>{t.detailsCustomize}</span>
+                      <ArrowRight className={`h-3.5 w-3.5 transition-transform ${lang === 'ar' ? 'rotate-180 group-hover:-translate-x-1' : 'group-hover:translate-x-1'}`} />
                     </button>
                   </div>
 
@@ -236,7 +240,7 @@ export const SignatureCarousel: React.FC<SignatureCarouselProps> = ({
                       </div>
 
                       <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5E3822]/60">
-                        Swipe or tap arrows
+                        {t.swipeHint}
                       </span>
                     </div>
                   </div>
