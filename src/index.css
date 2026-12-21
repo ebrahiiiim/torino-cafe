@@ -1,0 +1,80 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-espresso: #26140c;
+  --color-espresso-deep: #180c07;
+  --color-roast: #3b2114;
+  --color-cocoa: #5e3822;
+  --color-amber-warm: #c97a3e;
+  --color-terracotta: #b84a27;
+  --color-cream: #f4ece1;
+  --color-cream-card: #faf5ed;
+  --color-parchment: #e7cfa9;
+  --color-line-light: rgba(94, 56, 34, 0.14);
+  --color-line-dark: rgba(231, 207, 169, 0.22);
+
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-display: 'Syne', 'Plus Jakarta Sans', sans-serif;
+  --font-arabic: 'Cairo', sans-serif;
+}
+
+* {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  background: #26140c;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: #f4ece1;
+  color: #26140c;
+  overflow-x: clip;
+}
+
+::selection {
+  background: #5e3822;
+  color: #f4ece1;
+}
+
+/* Architectural graph-paper menu backdrop (inspired by UNZUR editorial grid) */
+.bg-menu-grid {
+  background-color: #f4ece1;
+  background-image:
+    linear-gradient(to right, rgba(94, 56, 34, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(94, 56, 34, 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* Continuous seamless marquee */
+@keyframes torino-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-torino-marquee {
+  display: flex;
+  width: max-content;
+  animation: torino-marquee 24s linear infinite;
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #26140c;
+}
+::-webkit-scrollbar-thumb {
+  background: #6b4228;
+  border-radius: 999px;
+}
