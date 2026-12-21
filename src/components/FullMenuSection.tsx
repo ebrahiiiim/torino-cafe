@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, BookOpen, Plus } from 'lucide-react';
-import { MENU_CATEGORIES, MenuCategory, MenuItem, TORINO_INFO } from '@/data/menu';
+import { ArrowUpRight, Plus, Search, X } from 'lucide-react';
+import { MENU_CATEGORIES, MenuCategory, MenuItem } from '@/data/menu';
 
 interface FullMenuSectionProps {
   items: MenuItem[];
@@ -21,11 +21,23 @@ export const FullMenuSection: React.FC<FullMenuSectionProps> = ({
   onOpenDetails,
 }) => {
   const [activeCategory, setActiveCategory] = useState<MenuCategory>('All');
+  const [searchQuery, setSearchQuery] = useState('');
 
-  const filtered =
-    activeCategory === 'All'
-      ? items
-      : items.filter((item) => item.category === activeCategory);
+  const filtered = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return items.filter((item) => {
+      const catMatch = activeCategory === 'All' || item.category === activeCategory;
+      if (!catMatch) return false;
+      if (!q) return true;
+      return (
+        item.name.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q) ||
+        item.tag.toLowerCase().includes(q) ||
+        item.description.toLowerCase().includes(q) ||
+        (item.arabicHint && item.arabicHint.includes(searchQuery.trim()))
+      );
+    });
+  }, [items, activeCategory, searchQuery]);
 
   return (
     <section id="full-menu" className="bg-menu-grid relative z-20 px-4 pb-20 sm:px-8 sm:pb-28">
@@ -45,18 +57,28 @@ export const FullMenuSection: React.FC<FullMenuSectionProps> = ({
           </div>
           <div className="flex flex-col items-start gap-3 sm:items-end">
             <p className="max-w-sm text-sm text-[#5E3822]/80 sm:text-right">
-              Crafted fresh to order — wood-fired Neapolitan dough, bronze-die pasta, prime smash burgers &amp; specialty Arabica pours.
+              Full official Torino menu — {items.length} real dishes &amp; drinks ready to customize and order directly.
             </p>
-            <a
-              href={TORINO_INFO.menuPdfUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#5E3822]/25 bg-[#FAF5ED] px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-[#3B2114] transition hover:border-[#3B2114] hover:bg-[#3B2114] hover:text-[#F4ECE1]"
-            >
-              <BookOpen className="h-3.5 w-3.5" />
-              <span>View Original Flipbook Menu</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </a>
+            <div className="flex w-full items-center gap-2 rounded-full border border-[#5E3822]/22 bg-[#FAF5ED] px-4 py-2 sm:w-72">
+              <Search className="h-4 w-4 shrink-0 text-[#5E3822]/60" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search pizza, crepe, بيتزا..."
+                className="w-full bg-transparent text-xs font-medium text-[#26140C] placeholder:text-[#5E3822]/45 focus:outline-none sm:text-sm"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Clear search"
+                  className="text-[#5E3822]/60 hover:text-[#26140C]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
@@ -81,10 +103,17 @@ export const FullMenuSection: React.FC<FullMenuSectionProps> = ({
           })}
         </div>
 
+        {/* Result Count */}
+        <p className="mt-4 text-xs font-semibold text-[#5E3822]/70">
+          Showing <span className="font-extrabold text-[#3B2114]">{filtered.length}</span>{' '}
+          {filtered.length === 1 ? 'item' : 'items'}
+          {activeCategory !== 'All' ? ` in ${activeCategory}` : ''}
+        </p>
+
         {/* Responsive Dish Grid */}
         <motion.div
           layout
-          className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+          className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
         >
           {filtered.map((item) => (
             <motion.article

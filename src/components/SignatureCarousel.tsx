@@ -105,16 +105,22 @@ export const SignatureCarousel: React.FC<SignatureCarouselProps> = ({
                       className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                     />
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#26140C]/45 via-transparent to-transparent" />
-                    <div className="absolute bottom-3.5 left-3.5 flex items-center gap-2">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#FAF5ED]/90 px-3 py-1 text-[11px] font-semibold text-[#3B2114] backdrop-blur-md">
-                        <Clock className="h-3 w-3 text-[#B84A27]" />
-                        {current.prepTime}
-                      </span>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#FAF5ED]/90 px-3 py-1 text-[11px] font-semibold text-[#3B2114] backdrop-blur-md">
-                        <Flame className="h-3 w-3 text-[#B84A27]" />
-                        {current.calories}
-                      </span>
-                    </div>
+                    {(current.prepTime || current.calories) && (
+                      <div className="absolute bottom-3.5 left-3.5 flex items-center gap-2">
+                        {current.prepTime && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#FAF5ED]/90 px-3 py-1 text-[11px] font-semibold text-[#3B2114] backdrop-blur-md">
+                            <Clock className="h-3 w-3 text-[#B84A27]" />
+                            {current.prepTime}
+                          </span>
+                        )}
+                        {current.calories && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#FAF5ED]/90 px-3 py-1 text-[11px] font-semibold text-[#3B2114] backdrop-blur-md">
+                            <Flame className="h-3 w-3 text-[#B84A27]" />
+                            {current.calories}
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
 

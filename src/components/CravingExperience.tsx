@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookOpen, Calendar, CheckCircle2, Clock, MapPin, Phone, Plus, Sparkles, Users } from 'lucide-react';
+import { Calendar, CheckCircle2, Clock, MapPin, Phone, Plus, Sparkles, Users } from 'lucide-react';
 import { MENU_ITEMS, MOOD_PAIRINGS, MenuItem, TORINO_INFO } from '@/data/menu';
 import { TorinoWordmark } from './TorinoWordmark';
 
@@ -26,6 +26,14 @@ export const CravingExperience: React.FC<CravingExperienceProps> = ({
 
   const handleReserve = (e: React.FormEvent) => {
     e.preventDefault();
+    const msg = encodeURIComponent(
+      `حجز طاولة — ToRINO Restaurant & Cafe\n` +
+        `الاسم: ${guestName}\n` +
+        `الموبايل: ${guestPhone}\n` +
+        `عدد الأفراد: ${guests}\n` +
+        `الموعد: ${timeSlot}`
+    );
+    window.open(`https://wa.me/${TORINO_INFO.whatsappNumber}?text=${msg}`, '_blank', 'noopener,noreferrer');
     setReserved(true);
     setTimeout(() => setReserved(false), 4500);
     setGuestName('');
@@ -222,15 +230,6 @@ export const CravingExperience: React.FC<CravingExperienceProps> = ({
                   <MapPin className="h-3.5 w-3.5 text-[#E59A59]" />
                   Torino Lounge · Open Daily {TORINO_INFO.hours}
                 </span>
-                <a
-                  href={TORINO_INFO.menuPdfUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 font-bold text-[#F4ECE1] underline decoration-[#E59A59]/60 underline-offset-4 hover:text-[#E59A59]"
-                >
-                  <BookOpen className="h-3 w-3" />
-                  <span>Full Menu Link</span>
-                </a>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1 text-[#E59A59]">
@@ -247,6 +246,12 @@ export const CravingExperience: React.FC<CravingExperienceProps> = ({
                   </a>
                 ))}
               </div>
+              <p className="text-[11px] text-[#E7CFA9]/65">
+                Complaints &amp; Suggestions:{' '}
+                <a href={`tel:${TORINO_INFO.complaintsPhone}`} className="font-semibold text-[#F4ECE1] underline underline-offset-2 hover:text-[#E59A59]">
+                  {TORINO_INFO.complaintsPhone}
+                </a>
+              </p>
             </div>
           </div>
         </div>

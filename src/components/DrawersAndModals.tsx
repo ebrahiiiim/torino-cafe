@@ -70,17 +70,32 @@ export const DishDetailsModal: React.FC<{
             </button>
           </div>
 
-          <div className="mt-4 flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-[#B84A27]">
-            <span>{item.category}</span>
-            <span>·</span>
-            <span className="inline-flex items-center gap-1 text-[#5E3822]">
-              <Clock className="h-3 w-3" /> {item.prepTime}
-            </span>
-            <span>·</span>
-            <span className="inline-flex items-center gap-1 text-[#5E3822]">
-              <Flame className="h-3 w-3" /> {item.calories}
-            </span>
-          </div>
+          {(item.prepTime || item.calories) && (
+            <div className="mt-4 flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-[#B84A27]">
+              <span>{item.category}</span>
+              {item.prepTime && (
+                <>
+                  <span>·</span>
+                  <span className="inline-flex items-center gap-1 text-[#5E3822]">
+                    <Clock className="h-3 w-3" /> {item.prepTime}
+                  </span>
+                </>
+              )}
+              {item.calories && (
+                <>
+                  <span>·</span>
+                  <span className="inline-flex items-center gap-1 text-[#5E3822]">
+                    <Flame className="h-3 w-3" /> {item.calories}
+                  </span>
+                </>
+              )}
+            </div>
+          )}
+          {!item.prepTime && !item.calories && (
+            <div className="mt-4 text-[11px] font-bold uppercase tracking-widest text-[#B84A27]">
+              {item.category} · {item.tag}
+            </div>
+          )}
 
           <h3
             className="mt-1.5 text-2xl font-extrabold uppercase text-[#3B2114]"
@@ -358,14 +373,9 @@ export const NavDrawer: React.FC<{
               </a>
             ))}
           </div>
-          <a
-            href={TORINO_INFO.menuPdfUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="mt-3 inline-block font-bold text-[#E59A59] underline underline-offset-4 hover:text-[#F4ECE1]"
-          >
-            Open Original Flipbook Menu ↗
-          </a>
+          <p className="mt-2 text-[11px] text-[#E7CFA9]/65">
+            Complaints: <a href={`tel:${TORINO_INFO.complaintsPhone}`} className="underline">{TORINO_INFO.complaintsPhone}</a>
+          </p>
         </div>
       </motion.aside>
     </div>
@@ -381,6 +391,9 @@ export const OrderDrawer: React.FC<{
   onClearCart: () => void;
 }> = ({ open, lines, onClose, onUpdateQty, onClearCart }) => {
   const [orderType, setOrderType] = useState<'Dine-In' | 'Pickup' | 'Delivery'>('Delivery');
+  const [customerName, setCustomerName] = useState('');
+  const [customerPhone, setCustomerPhone] = useState('');
+  const [customerAddress, setCustomerAddress] = useState('');
   const [promoInput, setPromoInput] = useState('');
   const [promoApplied, setPromoApplied] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -399,9 +412,45 @@ export const OrderDrawer: React.FC<{
   };
 
   const handleCheckout = () => {
+    const itemsText = lines
+      .map(
+        (l) =>
+          `• ${l.qty}× ${l.item.arabicHint || l.item.name}${
+            l.optionLabel ? ` (${l.optionLabel})` : ''
+          } — ${l.unitPrice * l.qty} ج`
+      )
+      .join('\n');
+
+    const details = [
+      `طلب جديد — ToRINO Restaurant & Cafe`,
+      `نوع الطلب: ${orderType}`,
+      customerName ? `الاسم: ${customerName}` : '',
+      customerPhone ? `الموبايل: ${customerPhone}` : '',
+      orderType === 'Delivery' && customerAddress ? `العنوان: ${customerAddress}` : '',
+      ``,
+      `الأصناف:`,
+      itemsText,
+      ``,
+      `المجموع الفرعي: ${subtotal} ج`,
+      promoApplied ? `خصم TORINO15: -${discount} ج` : '',
+      deliveryFee > 0 ? `التوصيل: ${deliveryFee} ج` : '',
+      `الإجمالي: ${total} ج`,
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    window.open(
+      `https://wa.me/${TORINO_INFO.whatsappNumber}?text=${encodeURIComponent(details)}`,
+      '_blank',
+      'noopener,noreferrer'
+    );
+
     setSubmitted(true);
     setTimeout(() => {
       onClearCart();
+      setCustomerName('');
+      setCustomerPhone('');
+      setCustomerAddress('');
       setSubmitted(false);
       onClose();
     }, 2600);
@@ -523,7 +572,35 @@ export const OrderDrawer: React.FC<{
 
         {/* Promo & Totals */}
         {lines.length > 0 && !submitted && (
-          <div className="border-t border-[#5E3822]/15 pt-4">
+          <div className="border-t border-[#5E3822]/15 pt-3.5">
+            <div className="mb-3 space-y-2">
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  placeholder="Your Name"
+                  className="rounded-xl border border-[#5E3822]/20 bg-white px-3 py-2 text-xs font-medium focus:border-[#3B2114] focus:outline-none"
+                />
+                <input
+                  type="tel"
+                  value={customerPhone}
+                  onChange={(e) => setCustomerPhone(e.target.value)}
+                  placeholder="Phone (010...)"
+                  className="rounded-xl border border-[#5E3822]/20 bg-white px-3 py-2 text-xs font-medium focus:border-[#3B2114] focus:outline-none"
+                />
+              </div>
+              {orderType === 'Delivery' && (
+                <input
+                  type="text"
+                  value={customerAddress}
+                  onChange={(e) => setCustomerAddress(e.target.value)}
+                  placeholder="Delivery Address (العنوان بالتفصيل)"
+                  className="w-full rounded-xl border border-[#5E3822]/20 bg-white px-3 py-2 text-xs font-medium focus:border-[#3B2114] focus:outline-none"
+                />
+              )}
+            </div>
+
             <div className="flex gap-2">
               <div className="flex flex-1 items-center gap-2 rounded-xl border border-[#5E3822]/20 bg-white px-3 py-2">
                 <Tag className="h-3.5 w-3.5 text-[#8A5636]" />
@@ -572,8 +649,16 @@ export const OrderDrawer: React.FC<{
               onClick={handleCheckout}
               className="mt-4 flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#3B2114] px-6 py-3 text-xs font-extrabold uppercase tracking-[0.14em] text-[#F4ECE1] shadow-lg transition hover:bg-[#B84A27]"
             >
-              Place {orderType} Order · {total} EGP
+              Order via WhatsApp · {total} EGP
             </button>
+            <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-[#5E3822]/80">
+              <span>Or call:</span>
+              {TORINO_INFO.phones.map((p) => (
+                <a key={p} href={`tel:${p}`} className="font-bold underline underline-offset-2 hover:text-[#B84A27]">
+                  {p}
+                </a>
+              ))}
+            </div>
           </div>
         )}
       </motion.aside>
